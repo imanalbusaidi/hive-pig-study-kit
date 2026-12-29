@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hive & Pig Study Kit</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: upbeat exam coach — bright, playful, but every fact exact
+   IDEA: two worlds side by side — a honeycomb (Hive) and a pink pigpen (Pig)
+   PICTURE: floating honeycomb + round pig badge in the hero; animated Pig pipeline
+   COLOUR and TYPE: honey #ffb703, pig pink #ff4f8b, plum ink #2b1638, mint accent #12b886; Fredoka + Nunito + JetBrains Mono
+   LAYOUT: sticky section nav, hero, Hive band, Pig band, quiz, flashcards */
+:root{color-scheme:light dark;--bg:light-dark(#fffdf7,#170d1c);--card:light-dark(#ffffff,#24152b);--ink:light-dark(#2b1638,#f6ecf8);--mute:light-dark(#6d5a75,#bba8c3);--line:light-dark(#efe3d0,#3a2742);--honey:#ffb703;--honey2:light-dark(#fff1c9,#3b2c10);--pig:#ff4f8b;--pig2:light-dark(#ffe1ec,#3d1627);--mint:#12b886;--mint2:light-dark(#d9f7ec,#0f3328);--bad:#e5383b;--code:light-dark(#2b1638,#0e0712)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,h4{font-family:Fredoka,Nunito,sans-serif;line-height:1.08;text-wrap:balance;margin:0 0 .4em}
+h2{font-size:clamp(30px,4.4vw,46px)}h3{font-size:22px}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere;font-family:"JetBrains Mono",monospace;font-size:.9em}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+.rv{opacity:0;transform:translateY(26px);transition:opacity .6s ease,transform .6s cubic-bezier(.2,.8,.2,1)}.rv.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.rv{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+
+<style>
+nav.top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 86%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+nav.top .wrap{display:flex;gap:8px;align-items:center;padding:10px max(5vw,16px);flex-wrap:wrap}
+nav.top b{font-family:Fredoka;font-size:20px;margin-inline-end:auto}
+nav.top a{text-decoration:none;color:var(--ink);font-weight:800;padding:8px 14px;border-radius:99px;font-size:15px;transition:background .2s}
+nav.top a:hover{background:var(--honey2)}nav.top a.pg:hover{background:var(--pig2)}
+.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:center;background:radial-gradient(circle at 85% 20%,var(--pig2),transparent 45%),radial-gradient(circle at 10% 90%,var(--honey2),transparent 50%)}
+.hero h1{font-size:clamp(40px,6.4vw,74px)}
+.hero h1 .h{color:var(--honey);-webkit-text-stroke:1px #b37f00}.hero h1 .p{color:var(--pig)}
+.lead{font-size:18px;color:var(--mute);max-width:56ch}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 24px}
+.chip{background:var(--card);border:2px solid var(--line);padding:6px 14px;border-radius:99px;font-weight:800;font-size:14px}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 22px;border-radius:14px;border:0;font:700 17px Fredoka,sans-serif;cursor:pointer;text-decoration:none;color:#2b1638;background:var(--honey);box-shadow:0 5px 0 #c98f00;transition:transform .12s,box-shadow .12s}
+.btn:active{transform:translateY(4px);box-shadow:0 1px 0 #c98f00}.btn.pk{background:var(--pig);color:#fff;box-shadow:0 5px 0 #c2245b}.btn.pk:active{box-shadow:0 1px 0 #c2245b}
+.btn.gh{background:var(--card);color:var(--ink);box-shadow:0 5px 0 var(--line);border:2px solid var(--line)}
+.btn:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(--mint);outline-offset:3px}
+.art{position:relative;aspect-ratio:1/1;max-height:460px;width:100%}
+.art svg{width:100%;height:100%}
+.float{animation:fl 5s ease-in-out infinite}.float2{animation:fl 6s ease-in-out infinite reverse}
+@keyframes fl{50%{transform:translateY(-12px)}}
+.bee{animation:buzz 7s linear infinite;transform-origin:250px 250px}
+@keyframes buzz{to{transform:rotate(360deg)}}
+@media(max-width:760px){.hero{grid-template-columns:1fr}.art{max-height:300px}}
+</style>
+<nav class="top"><div class="wrap"><b>🐝 Quiz 2</b><a href="#hive">Hive</a><a href="#lab">Joins &amp; partitions</a><a class="pg" href="#pig">Pig</a><a href="#traps">Traps</a><a class="pg" href="#quiz">Quiz</a><a href="#cards">Flashcards</a></div></nav>
+
+<header class="band hero"><div class="wrap" style="display:contents">
+ <div>
+  <h1><span class="h">Hive</span> commands &amp; <span class="p">Pig</span>, in one sitting</h1>
+  <p class="lead">Everything on the CSDS3101 Quiz 2 syllabus: HiveQL data types, queries, partitioning and bucketing, then the whole of Apache Pig — with a timed mock quiz at the end.</p>
+  <div class="chips"><span class="chip">📅 Mon 7 Dec 2026</span><span class="chip">⏱ 10 minutes</span><span class="chip">✅ 10 MCQ × 0.5</span><span class="chip">🎯 5 marks · no re‑sit</span></div>
+  <div style="display:flex;gap:14px;flex-wrap:wrap"><a class="btn" href="#hive">Start studying</a><a class="btn pk" href="#quiz" onclick="window.__mock&&window.__mock()">Take the mock quiz</a></div>
+ </div>
+ <div class="art" aria-hidden="true">
+  <svg viewBox="0 0 500 500">
+   <defs><linearGradient id="hg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd166"/><stop offset="1" stop-color="#f4a100"/></linearGradient>
+   <linearGradient id="pg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff8fb5"/><stop offset="1" stop-color="#ff4f8b"/></linearGradient>
+   <polygon id="hx" points="0,-50 43,-25 43,25 0,50 -43,25 -43,-25"/></defs>
+   <g class="float">
+    <g fill="url(#hg)" stroke="#c98f00" stroke-width="4">
+     <use href="#hx" x="150" y="150"/><use href="#hx" x="236" y="150"/><use href="#hx" x="107" y="225"/><use href="#hx" x="193" y="225"/><use href="#hx" x="150" y="300"/></g>
+    <g font-family="JetBrains Mono" font-size="15" font-weight="600" fill="#5a3b00" text-anchor="middle">
+     <text x="150" y="155">INT</text><text x="236" y="155">MAP</text><text x="107" y="230">LOAD</text><text x="193" y="230">SELECT</text><text x="150" y="305">BUCKET</text></g>
+   </g>
+   <g class="float2">
+    <ellipse cx="360" cy="440" rx="80" ry="12" fill="#000" opacity=".12"/>
+    <circle cx="360" cy="345" r="88" fill="url(#pg)"/>
+    <path d="M300 280 l-18 -40 l42 18z M420 280 l18 -40 l-42 18z" fill="#ff4f8b"/>
+    <ellipse cx="360" cy="370" rx="38" ry="27" fill="#ffc2d6"/>
+    <circle cx="347" cy="370" r="7" fill="#c2245b"/><circle cx="373" cy="370" r="7" fill="#c2245b"/>
+    <circle cx="328" cy="320" r="9" fill="#2b1638"/><circle cx="392" cy="320" r="9" fill="#2b1638"/>
+    <circle cx="331" cy="317" r="3" fill="#fff"/><circle cx="395" cy="317" r="3" fill="#fff"/>
+    <text x="360" y="455" font-family="Fredoka" font-weight="700" font-size="20" fill="#ff4f8b" text-anchor="middle">Pig Latin</text>
+   </g>
+   <g class="bee"><g transform="translate(250 40)"><ellipse rx="16" ry="11" fill="#ffd166" stroke="#2b1638" stroke-width="3"/><path d="M-4 -10v20M5 -9v18" stroke="#2b1638" stroke-width="4"/><ellipse cx="-4" cy="-15" rx="9" ry="6" fill="#fff" opacity=".85"/></g></g>
+  </svg>
+ </div>
+</div></header>
+
+<style>
+.hive{background:linear-gradient(180deg,var(--honey2),var(--bg) 340px)}
+.kicker{display:inline-block;font-weight:800;font-size:14px;padding:4px 12px;border-radius:99px;background:var(--honey);color:#2b1638;margin-bottom:12px}
+.kicker.pk{background:var(--pig);color:#fff}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:18px;margin-top:22px}
+.card{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:20px 22px;box-shadow:0 10px 26px -18px #2b163855;transition:transform .25s,box-shadow .25s}
+.card:hover{transform:translateY(-4px) rotate(-.3deg);box-shadow:0 18px 30px -18px #2b163877}
+.card h3{display:flex;gap:10px;align-items:center}
+.card h3 i{font-style:normal;width:36px;height:36px;display:grid;place-items:center;border-radius:12px;background:var(--honey2);font-size:19px;flex:none}
+.pigb .card h3 i{background:var(--pig2)}
+.card ul{padding-left:20px;margin:6px 0}.card li{margin:4px 0}
+.note{font-size:14px;color:var(--mute)}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-family:Fredoka;font-weight:600;font-size:15px}
+td code{overflow-wrap:anywhere}
+pre.c{background:var(--code);color:#f6ecf8;border-radius:14px;padding:14px 16px;font:14px/1.55 "JetBrains Mono",monospace;margin:10px 0;white-space:pre}
+pre.c .k{color:#ffd166;font-weight:600}pre.c .s{color:#7ee2b8}pre.c .m{color:#ff8fb5;font-weight:600}pre.c .cm{color:#a68fb0;font-style:italic}
+.wide{grid-column:1/-1}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 10px}
+.tabs button{min-height:44px;padding:0 16px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:700 15px Nunito;cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--honey);border-color:var(--honey);color:#2b1638}
+.pigb .tabs button[aria-selected=true]{background:var(--pig);border-color:var(--pig);color:#fff}
+.part{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));gap:10px;margin-top:10px}
+.dir{border:2px dashed var(--honey);border-radius:14px;padding:10px;text-align:center;font:600 13px "JetBrains Mono"}
+.dir .b{display:flex;gap:6px;justify-content:center;margin-top:8px}.dir .b span{width:30px;height:38px;border-radius:6px;background:var(--honey);display:grid;place-items:center;color:#2b1638;font-size:11px;animation:pop .5s backwards}
+@keyframes pop{from{transform:scale(0)}}
+</style>
+<section class="band hive" id="hive"><div class="wrap">
+ <span class="kicker">Chapter 4 · Hive commands</span>
+ <h2>HiveQL: types, commands and how data is split</h2>
+ <p class="lead">Hive turns HiveQL into MapReduce jobs, so everything below reads like SQL. First the command reference, then the <a href="#lab">lab slides 46–62</a>: joins, static and dynamic partitions, and bucketing.</p>
+
+ <div class="grid">
+  <article class="card rv"><h3><i>🔢</i>Numeric types</h3>
+   <table><tbody>
+    <tr><td><code>TINYINT</code></td><td>1‑byte signed integer</td></tr>
+    <tr><td><code>SMALLINT</code></td><td>2‑byte signed integer</td></tr>
+    <tr><td><code>INT / INTEGER</code></td><td>4‑byte signed integer</td></tr>
+    <tr><td><code>BIGINT</code></td><td>8‑byte signed integer</td></tr>
+    <tr><td><code>FLOAT</code></td><td>4‑byte single precision</td></tr>
+    <tr><td><code>DOUBLE</code></td><td>8‑byte double precision</td></tr>
+    <tr><td><code>DECIMAL</code></td><td><code>NUMERIC</code> is the same as DECIMAL</td></tr>
+   </tbody></table>
+   <p class="note">Memory trick: sizes double each step — 1, 2, 4, 8.</p></article>
+
+  <article class="card rv"><h3><i>📆</i>Date / time &amp; strings</h3>
+   <table><tbody>
+    <tr><td><code>TIMESTAMP</code></td><td><code>yyyy-mm-dd hh:mm:ss[f…]</code></td></tr>
+    <tr><td><code>DATE</code></td><td><code>YYYY-MM-DD</code></td></tr>
+    <tr><td><code>INTERVAL</code></td><td><code>INTERVAL '1' day</code></td></tr>
+    <tr><td><code>STRING</code></td><td>C‑style escaping inside strings</td></tr>
+    <tr><td><code>VARCHAR</code></td><td>length specifier between <b>1 and 65535</b></td></tr>
+    <tr><td><code>CHAR</code></td><td>like VARCHAR but <b>fixed length</b></td></tr>
+   </tbody></table></article>
+
+  <article class="card rv"><h3><i>🧩</i>Complex types</h3>
+   <table><tbody>
+    <tr><td><b>Array</b></td><td>collection of the <b>same</b> entities<br><code>array&lt;data_type&gt;</code></td></tr>
+    <tr><td><b>Map</b></td><td>key‑value pairs<br><code>map&lt;primitive_type, data_type&gt;</code></td></tr>
+    <tr><td><b>Struct</b></td><td>complex data with comments<br><code>struct&lt;col_name : data_type [COMMENT ...]&gt;</code></td></tr>
+    <tr><td><b>Union</b></td><td><b>heterogeneous</b> data types<br><code>uniontype&lt;data_type, data_type&gt;</code></td></tr>
+   </tbody></table></article>
+
+  <article class="card rv wide"><h3><i>⌨️</i>Command explorer</h3>
+   <div class="tabs" role="tablist" id="htabs"></div>
+   <div id="hpane"></div></article>
+
+  <article class="card rv"><h3><i>🔍</i>SELECT clauses</h3>
+   <table><tbody>
+    <tr><td><code>FROM</code></td><td>table SELECT scans</td></tr>
+    <tr><td><code>WHERE</code></td><td>condition to filter rows</td></tr>
+    <tr><td><code>GROUP BY</code></td><td>columns that define how to aggregate</td></tr>
+    <tr><td><code>HAVING</code></td><td>condition on groups</td></tr>
+    <tr><td><code>CLUSTER BY</code>, <code>DISTRIBUTE BY</code>, <code>SORT BY</code></td><td>sort order and algorithm</td></tr>
+    <tr><td><code>LIMIT</code></td><td>number of records to retrieve</td></tr>
+   </tbody></table>
+   <p class="note">SELECT is the <b>projection</b> operator.</p></article>
+
+  <article class="card rv"><h3><i>🔗</i>Joins &amp; aggregation</h3>
+   <p><b>Joins:</b> <code>JOIN</code>, <code>LEFT OUTER JOIN</code>, <code>RIGHT OUTER JOIN</code>, <code>FULL OUTER JOIN</code>.</p>
+   <p><b>Aggregators</b> (several can run at once): <code>count(*)</code>, <code>count(expr)</code>, <code>count(DISTINCT expr)</code>, <code>sum(col)</code>, <code>sum(DISTINCT col)</code>, <code>avg(col)</code>, <code>avg(DISTINCT col)</code>, <code>min(col)</code>, <code>max(col)</code>.</p></article>
+
+  <article class="card rv"><h3><i>🛠️</i>Built‑in functions</h3>
+   <table><tbody>
+    <tr><td><code>concat(A, B, …)</code></td><td>join strings</td></tr>
+    <tr><td><code>substr(A, start)</code></td><td>part of a string</td></tr>
+    <tr><td><code>round(a)</code></td><td>round a double</td></tr>
+    <tr><td><code>upper(A)</code> / <code>lower(A)</code></td><td>change case</td></tr>
+    <tr><td><code>trim(A)</code></td><td>remove spaces</td></tr>
+    <tr><td><code>to_date(ts)</code></td><td>timestamp → date</td></tr>
+    <tr><td><code>year()</code> <code>month()</code> <code>day()</code></td><td>parts of a date</td></tr>
+   </tbody></table></article>
+
+  <article class="card rv wide"><h3><i>🗂️</i>Partitioning vs bucketing</h3>
+   <div class="grid" style="margin-top:6px">
+    <div><h4>Partitioning — <code>PARTITIONED BY</code></h4>
+     <ul><li>Divides a table into <b>coarse‑grained</b> parts by a partition column such as <code>date</code>.</li>
+     <li>Makes queries on slices of data <b>faster</b>.</li>
+     <li>A table can have one or more partition columns; a <b>separate data directory</b> is created for each distinct value combination.</li>
+     <li>Defined when the table is <b>created</b>; added or removed with <code>ALTER TABLE</code>; viewed with <code>SHOW PARTITIONS logs;</code></li>
+     <li>Weakness: data can be <b>unevenly</b> distributed.</li></ul></div>
+    <div><h4>Bucketing — <code>CLUSTERED BY … INTO n BUCKETS</code></h4>
+     <ul><li>Gives <b>almost even</b> distribution of data.</li>
+     <li>Records with the same value land in the same bucket; one bucket can hold several groups of values.</li>
+     <li>Gives control over the <b>number of files</b> — you state the bucket count.</li></ul>
+     <pre class="c">CREATE TABLE logs (...) CLUSTERED BY (month) INTO 4 BUCKETS;</pre></div>
+   </div>
+   <p class="note">Picture it: table → one folder per partition value → a fixed number of bucket files inside each.</p>
+   <div class="part" id="partviz"></div></article>
+ </div>
+
+<style>
+.lab{margin-top:clamp(36px,5vw,64px);padding-top:clamp(28px,4vw,48px);border-top:3px dashed var(--honey)}
+.jw{display:grid;grid-template-columns:minmax(0,260px) minmax(0,1fr);gap:22px;align-items:start}
+.venn{width:100%;max-width:260px}.venn circle{transition:fill-opacity .4s}
+.venn text{font:700 15px Fredoka;fill:var(--ink)}
+.src{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:14px;margin-top:6px}
+.src table,.res table{font:13.5px "JetBrains Mono",monospace}
+.src th,.res th{font:600 13px "JetBrains Mono",monospace;background:var(--honey2)}
+.nul{color:var(--bad);font-style:italic;opacity:.85}
+.res tr{animation:pop .35s backwards}
+.res .cnt{font:700 18px Fredoka;margin:8px 0}
+.jdesc{background:var(--honey2);border-radius:14px;padding:10px 14px;margin:8px 0}
+.out{background:var(--code);color:#7ee2b8;border-radius:12px;padding:10px 14px;font:13.5px/1.5 "JetBrains Mono",monospace;white-space:pre;overflow-x:auto}
+@media(max-width:640px){.jw{grid-template-columns:1fr}.venn{margin:0 auto;display:block}}
+</style>
+ <div class="lab" id="lab">
+  <span class="kicker">Lab slides 46–62</span>
+  <h2>Joins, partitions and buckets in practice</h2>
+  <p class="lead">A join combines rows from two or more tables (or views); the select list can take columns from any joined table. There are two families: <b>inner</b> and <b>outer</b> (left, right, full).</p>
+  <div class="grid">
+   <article class="card rv wide"><h3><i>📋</i>The two lab tables</h3>
+    <div class="src" id="srcT"></div>
+    <p class="note">Notice: employee 104 has no matching dept row, and dept 105 has no matching employee. That is what makes each join different.</p></article>
+
+   <article class="card rv wide"><h3><i>🔗</i>Join playground — pick a join</h3>
+    <div class="tabs" role="tablist" id="jtabs"></div>
+    <div class="jw">
+     <svg class="venn" viewBox="0 0 260 170" aria-hidden="true">
+      <defs><clipPath id="ca"><circle cx="95" cy="85" r="68"/></clipPath></defs>
+      <circle id="vA" cx="95" cy="85" r="68" fill="#ffb703" fill-opacity="0" stroke="#c98f00" stroke-width="3"/>
+      <circle id="vB" cx="165" cy="85" r="68" fill="#ffb703" fill-opacity="0" stroke="#c98f00" stroke-width="3"/>
+      <circle id="vI" cx="165" cy="85" r="68" fill="#ff4f8b" fill-opacity="0" clip-path="url(#ca)"/>
+      <text x="58" y="90" text-anchor="middle">employee</text><text x="205" y="90" text-anchor="middle">dept</text>
+     </svg>
+     <div class="res"><div class="jdesc" id="jdesc"></div><div id="jsql"></div><div class="cnt" id="jcnt"></div><div class="scroll" id="jres"></div></div>
+    </div></article>
+
+   <article class="card rv"><h3><i>📁</i>Type 1 · static partition</h3>
+    <p>Table fields terminated by <code>'\t'</code>. The partition column <b>dept</b> is <b>not</b> in the column list — it lives only in <code>PARTITIONED BY</code>. You load each partition yourself, naming its value.</p>
+    <pre class="c">hive> create table emp2
+    > (id int, name string, year int, salary int)
+    > partitioned by (dept string)
+    > row format delimited
+    > fields terminated by '\t';
+hive> load data local inpath '/home/cloudera/employee.csv'
+    > overwrite into table emp2 partition (dept = 'IT');
+-- repeat for dept = 'Engg' and dept = 'Business'
+hive> show partitions emp2;</pre>
+    <div class="out">dept=Business
+dept=Engg
+dept=IT
+Fetched: 3 row(s)</div></article>
+
+   <article class="card rv"><h3><i>⚡</i>Type 2 · dynamic partition</h3>
+    <p>Table fields terminated by <code>','</code>. Hive creates the partitions <b>from the data</b>, so first switch dynamic partitioning on and set the mode to <b>nonstrict</b>. Then fill it with <code>INSERT OVERWRITE … SELECT</code>, the partition column <b>last</b>.</p>
+    <pre class="c">hive> create table emp4
+    > (id int, name string, course string, year int)
+    > partitioned by (salary int)
+    > row format delimited fields terminated by ',';
+hive> set hive.exec.dynamic.partition=true;
+hive> set hive.exec.dynamic.partition.mode=nonstrict;
+hive> insert overwrite table emp4
+    > partition(salary)
+    > select id, name, subject, year, salary from employee;</pre></article>
+
+   <article class="card rv wide"><h3><i>🪣</i>Partitioning + bucketing together</h3>
+    <div class="grid" style="margin-top:4px">
+     <div><p>Clause order: <b>PARTITIONED BY → CLUSTERED BY → SORTED BY → INTO n BUCKETS → ROW FORMAT</b>.</p>
+     <pre class="c">hive> create table empbucket
+    > (id int, name string, dept string, year int)
+    > partitioned by (salary int)
+    > clustered by (year)
+    > sorted by (year desc)
+    > into 2 buckets
+    > row format delimited fields terminated by ',';
+hive> insert overwrite table empbucket
+    > partition (salary)
+    > select id, name, dept, year, salary from employee25;</pre></div>
+     <div><p>Display the data, then list its partitions — one per distinct salary:</p>
+     <pre class="c">hive> select * from empbucket;
+hive> show partitions empbucket;</pre>
+     <div class="out">salary=2000
+salary=3000
+salary=5000
+salary=6000
+Fetched: 4 row(s)</div>
+     <p class="note">Quit the Hive shell with Ctrl + D.</p></div>
+    </div></article>
+  </div>
+ </div>
+</div></section>
+
+<style>
+.pigb{background:linear-gradient(180deg,var(--pig2),var(--bg) 340px)}
+.sym{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px;margin-top:8px}
+.sym button{all:unset;cursor:pointer;background:var(--card);border:2px solid var(--line);border-radius:16px;padding:14px;text-align:center;transition:transform .2s,border-color .2s;min-height:44px}
+.sym button:hover,.sym button.on{border-color:var(--pig);transform:translateY(-3px)}
+.sym .g{font:700 40px "JetBrains Mono";color:var(--pig);display:block}
+.sym .n{font:600 18px Fredoka}.sym .d{display:none;font-size:14px;color:var(--mute);margin-top:6px}.sym button.on .d{display:block}
+.flow{display:flex;gap:10px;align-items:stretch;flex-wrap:wrap;margin:14px 0}
+.st{flex:1 1 140px;background:var(--card);border:2px solid var(--line);border-radius:16px;padding:12px 14px;position:relative;transition:all .35s}
+.st b{font-family:Fredoka;font-size:18px;display:block}.st span{font-size:14px;color:var(--mute)}
+.st.on{border-color:var(--pig);background:var(--pig2);transform:scale(1.04)}
+.ops td:first-child{white-space:nowrap}
+.cat{font-family:Fredoka;font-weight:600;background:var(--pig2);}
+</style>
+<section class="band pigb" id="pig"><div class="wrap">
+ <span class="kicker pk">Chapter 5 · whole deck</span>
+ <h2>Apache Pig: a data‑flow language on top of MapReduce</h2>
+ <p class="lead">Pig wraps MapReduce in the <b>Pig Latin</b> language. Developed by <b>Yahoo! around 2006</b>, then given to Apache as open source. It suits procedural‑minded developers and handles structured, semi‑structured <i>and</i> unstructured data.</p>
+
+ <div class="grid">
+  <article class="card rv wide"><h3><i>🧺</i>Data types — tap each symbol</h3>
+   <div class="sym" id="sym"></div></article>
+
+  <article class="card rv wide"><h3><i>⚙️</i>Architecture: how a script runs</h3>
+   <p>A script reaches Pig in one of three ways: the <b>Grunt shell</b> (interactive), a <b>script file</b> (run by the <b>Pig Server</b>), or an <b>embedded script</b> with UDFs written in Java, Python, Ruby, etc.</p>
+   <div class="flow" id="flow"></div>
+   <button class="btn pk" id="play" type="button">▶ Run the pipeline</button></article>
+
+  <article class="card rv"><h3><i>🖥️</i>Modes</h3>
+   <p><b>Run modes</b></p>
+   <ul><li><b>Local mode</b> — single machine, localhost and local file system. <code>$ pig -x local</code></li>
+   <li><b>MapReduce mode</b> — the <b>default</b>; needs a Hadoop cluster (put <code>HADOOP_CONF_DIR</code> on <code>PIG_CLASSPATH</code>).</li></ul>
+   <p><b>Execution modes</b></p>
+   <ul><li>Interactive (Grunt) mode</li><li>Batch (script) mode</li><li>Embedded mode — Pig inside a host language like Python or JavaScript</li></ul>
+   <p class="note">Grunt = Pig's interactive shell; it also lets you interact with HDFS.</p></article>
+
+  <article class="card rv"><h3><i>💾</i>Storage handlers (LOAD … USING)</h3>
+   <table><tbody>
+    <tr><td><code>PigStorage</code></td><td><b>Default</b>; structured text with a chosen delimiter</td></tr>
+    <tr><td><code>HBaseStorage</code></td><td>HBase tables</td></tr>
+    <tr><td><code>BinStorage</code></td><td>binary, machine‑readable</td></tr>
+    <tr><td><code>JsonStorage</code></td><td>JSON data, schema must be given</td></tr>
+    <tr><td><code>TextLoader</code></td><td>unstructured UTF‑8 text</td></tr>
+   </tbody></table>
+   <p class="note">PigStorage and TextStorage read gzip and bzip compressed files. Fields with no type default to <b>bytearray</b>.</p></article>
+
+  <article class="card rv wide"><h3><i>🧰</i>All Pig operators</h3>
+   <div class="scroll"><table class="ops"><tbody id="ops"></tbody></table></div></article>
+
+  <article class="card rv wide"><h3><i>🐷</i>Command walkthrough</h3>
+   <div class="tabs" role="tablist" id="ptabs"></div>
+   <div id="ppane"></div></article>
+ </div>
+</div></section>
+
+<style>
+.traps{background:var(--mint2)}
+.tl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:14px;margin-top:18px}
+.tl div{background:var(--card);border-radius:16px;padding:14px 16px;border-left:6px solid var(--mint)}
+.tl b{font-family:Fredoka;font-size:17px;display:block;margin-bottom:2px}
+</style>
+<section class="band traps" id="traps"><div class="wrap">
+ <h2>Exam traps that look alike</h2>
+ <div class="tl" id="tl"></div>
+</div></section>
+
+<style>
+.qz{background:linear-gradient(135deg,var(--pig2),var(--honey2))}
+.qbox{max-width:780px;margin:18px auto 0;background:var(--card);border-radius:24px;padding:clamp(18px,3vw,32px);box-shadow:0 20px 40px -24px #2b163888;border:2px solid var(--line)}
+.modes{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
+.bar{height:10px;border-radius:99px;background:var(--line);overflow:hidden;margin:10px 0 18px}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--honey),var(--pig));transition:width .4s}
+.meta{display:flex;justify-content:space-between;font-weight:800;font-size:15px;gap:10px;flex-wrap:wrap}
+.tag{padding:2px 10px;border-radius:99px;font-size:13px}.tag.hive{background:var(--honey);color:#2b1638}.tag.pig{background:var(--pig);color:#fff}
+.qq{font:600 21px/1.3 Fredoka;margin:6px 0 16px}
+.opt{display:block;width:100%;text-align:left;min-height:52px;margin:9px 0;padding:12px 16px;border-radius:14px;border:2px solid var(--line);background:var(--bg);color:var(--ink);font:600 16px Nunito;cursor:pointer;transition:transform .15s,border-color .15s,background .2s}
+.opt:hover:not(:disabled){border-color:var(--pig);transform:translateX(4px)}
+.opt.ok{background:var(--mint2);border-color:var(--mint)}.opt.no{background:#e5383b22;border-color:var(--bad);animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.ex{border-radius:14px;padding:12px 16px;margin-top:10px;background:var(--honey2);animation:pop .3s}
+.big{font:700 clamp(48px,9vw,84px) Fredoka;text-align:center;background:linear-gradient(90deg,var(--honey),var(--pig));-webkit-background-clip:text;background-clip:text;color:transparent}
+.timer.low{color:var(--bad);animation:pulse 1s infinite}@keyframes pulse{50%{opacity:.4}}
+.rev{font-size:15px;border-top:1px solid var(--line);padding:10px 0}
+#conf{position:fixed;inset:0;pointer-events:none;z-index:50}
+</style>
+<section class="band qz" id="quiz"><div class="wrap">
+ <h2 style="text-align:center">Practice quiz</h2>
+ <p class="lead" style="text-align:center;margin:0 auto">The mock matches the real thing: 10 random questions, 10 minutes, 0.5 mark each. Answer options shuffle every time.</p>
+ <div class="qbox" id="qbox"></div>
+</div></section>
+<canvas id="conf"></canvas>
+
+<style>
+.fc{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:14px;margin-top:18px}
+.f{perspective:900px;height:170px;cursor:pointer;border:0;background:none;padding:0;font:inherit;color:inherit}
+.f .in{position:relative;width:100%;height:100%;transition:transform .6s;transform-style:preserve-3d}
+.f.on .in{transform:rotateY(180deg)}
+.f .fr,.f .bk{position:absolute;inset:0;backface-visibility:hidden;border-radius:18px;display:grid;place-items:center;padding:16px;text-align:center}
+.f .fr{background:var(--card);border:2px solid var(--line);font:600 19px Fredoka}
+.f .bk{transform:rotateY(180deg);font-size:15px;font-weight:600}
+.f.h .bk{background:var(--honey);color:#2b1638}.f.p .bk{background:var(--pig);color:#fff}
+.f.h .fr{border-top:6px solid var(--honey)}.f.p .fr{border-top:6px solid var(--pig)}
+footer{text-align:center;color:var(--mute);font-size:14px;padding:30px 16px}
+</style>
+<section class="band" id="cards"><div class="wrap">
+ <h2>Flashcards</h2>
+ <p class="lead">Tap a card to flip it. Yellow edge = Hive, pink edge = Pig.</p>
+ <div class="fc" id="fc"></div>
+</div></section>
+<footer>Built from your Chapter 4 (Hive) and Chapter 5 (Pig) slides · Good luck today 🍀</footer>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const KW=/\b(CREATE|DATABASE|SCHEMA|IF|NOT|EXISTS|COMMENT|LOCATION|WITH|DBPROPERTIES|SHOW|DATABASES|DROP|RESTRICT|CASCADE|USE|EXTERNAL|TABLE|PARTITIONED|CLUSTERED|SORTED|INTO|BUCKETS|ROW|FORMAT|STORED|AS|LOAD|DATA|LOCAL|INPATH|OVERWRITE|PARTITION|SELECT|FROM|WHERE|GROUP|BY|HAVING|CLUSTER|DISTRIBUTE|SORT|LIMIT|ALTER|ADD|COLUMNS|RENAME|TO|ALL|DISTINCT|USING|STORE|FOREACH|GENERATE|FILTER|AND|OR|DUMP|COGROUP|DESCRIBE|EXPLAIN|ILLUSTRATE|ORDER|PARALLEL|PigStorage|INNER|OUTER|LEFT|RIGHT|FULL|JOIN|ON|INSERT|SET|DELIMITED|FIELDS|TERMINATED|DESC)\b/gi;
+const hl=t=>esc(t).replace(KW,'<span class=k>$1</span>').replace(/('[^'\n]*')/g,'<span class=s>$1</span>').replace(/^(hive&gt;|grunt&gt;|\$)/gim,'<span class=m>$1</span>').replace(/(\/\/.*$|--.*$)/gm,'<span class=cm>$1</span>');
+document.querySelectorAll('pre.c').forEach(p=>p.innerHTML=hl(p.textContent));
+const pre=t=>`<pre class="c">${hl(t)}</pre>`;
+
+const H=[
+ ['Database',`<p><code>DATABASE</code> and <code>SCHEMA</code> are interchangeable. <code>IF NOT EXISTS</code> / <code>IF EXISTS</code> avoid errors. <code>RESTRICT</code> refuses to drop a non‑empty database; <code>CASCADE</code> drops it with its tables.</p>`+pre(`CREATE (DATABASE|SCHEMA) [IF NOT EXISTS] database_name
+  [COMMENT database_comment] [LOCATION hdfs_path]
+  [WITH DBPROPERTIES (PROPERTY_NAME=PROPERTY_VALUE, ...)];
+hive> CREATE DATABASE UTAS;
+hive> SHOW DATABASES;
+hive> DROP DATABASE IF EXISTS UTAS;      -- [RESTRICT | CASCADE]
+hive> USE UTAS;                          -- switch to a database`)],
+ ['Create table',`<p><code>EXTERNAL</code> makes an external table (dropping it removes only metadata). Partition with <code>PARTITIONED BY</code>; bucket with <code>CLUSTERED BY … INTO n BUCKETS</code>.</p>`+pre(`CREATE [EXTERNAL] TABLE [IF NOT EXISTS] table_name
+  [(col_name data_type [COMMENT col_comment], ...)]
+  [PARTITIONED BY (col_name data_type, ...)]
+  [CLUSTERED BY (col_name, ...) [SORTED BY (col_name [ASC|DESC])] INTO num_buckets BUCKETS]
+  [ROW FORMAT row_format] [STORED AS file_format] [LOCATION hdfs_path]
+  [AS select_statement];
+hive> CREATE TABLE STUDENT (SID INT, SNAME STRING);`)],
+ ['Load data',`<p><code>LOCAL</code> = read from the local file system (without it, the path is in HDFS). <code>OVERWRITE</code> replaces what is already in the table.</p>`+pre(`LOAD DATA [LOCAL] INPATH '<file path>' [OVERWRITE]
+  INTO TABLE <table_name> [PARTITION (partcol1=val1, ...)];
+hive> LOAD DATA LOCAL INPATH '/user/cloudera/stu.txt' INTO TABLE student;
+hive> select * from student;     -- display contents`)],
+ ['Alter / drop',pre(`ALTER TABLE <table_name> ADD COLUMNS (column type);
+hive> alter table student add columns (grade string);
+
+ALTER TABLE <table_name> RENAME TO <new_table_name>;
+hive> alter table student rename to students;
+
+DROP TABLE <table_name>;
+hive> drop table students;`)],
+ ['SELECT syntax',pre(`SELECT [ALL | DISTINCT] select_expr, select_expr, ...
+FROM table_reference
+[WHERE where_condition]
+[GROUP BY col_list] [HAVING having_condition]
+[CLUSTER BY col_list | [DISTRIBUTE BY col_list] [SORT BY col_list]]
+[LIMIT number];`)]
+];
+const P=[
+ ['LOAD',pre(`grunt> movies = LOAD '/user/biadmin/shiva/movies_data.csv'
+       USING PigStorage(',') as (id,name,year,rating,duration);
+A = LOAD 'data' AS (name, age, gpa);                    // all bytearray
+A = LOAD 'data' AS (name:chararray, age:int, gpa:float); // typed schema`)],
+ ['DUMP / STORE',`<p><code>DUMP</code> prints a relation to the console and saves nothing. <code>STORE</code> writes it to the file system. <b>Pig starts a job only when it meets DUMP or STORE.</b></p>`+pre(`grunt> DUMP movies;
+grunt> STORE movies INTO '/temp' USING PigStorage(',');  // writes to HDFS /temp`)],
+ ['FOREACH',`<p>Applies a column‑level expression to every record; can pick some columns and can use UDFs.</p>`+pre(`grunt> movie_duration = FOREACH movies GENERATE name, (double)(duration/60);`)],
+ ['FILTER',`<p>Keeps rows that match; combine conditions with AND, OR, NOT.</p>`+pre(`grunt> movies_greater_than_four = FILTER movies BY (float)rating>4.0;
+grunt> m2 = FILTER movies BY (float)rating>4.0 AND year > 2012;`)],
+ ['GROUP',`<p>Creates groups of records with a key, used with aggregation functions.</p>`+pre(`alias = GROUP alias { ALL | BY expression } [, alias ALL | BY expression ...] [PARALLEL n];
+grunt> grouped_by_year = group movies by year;
+B = GROUP A BY (age, employeesince);   // several fields`)],
+ ['LIMIT',`<p>Limits output tuples, but <b>which</b> tuples come back can change between runs. Use <code>ORDER</code> with <code>LIMIT</code> for a fixed set.</p>`+pre(`grunt> movies_limit_10 = LIMIT movies 10;`)],
+ ['Aggregation',`<p>Functions: <code>AVG</code>, <code>COUNT</code>, <code>COUNT_STAR</code>, <code>SUM</code>, <code>MAX</code>, <code>MIN</code>.</p>`+pre(`grunt> count_by_year = FOREACH grouped_by_year GENERATE group, COUNT(movies);`)],
+ ['COGROUP',`<p>A generalisation of GROUP: collects records of <b>n inputs</b> by a key. Result = the key plus <b>one bag per input</b>.</p>`+pre(`grunt> owners = LOAD 'owners.csv' USING PigStorage(',') AS (owner:chararray,animal:chararray);
+grunt> pets = LOAD 'pets.csv' USING PigStorage(',') AS (name:chararray,animal:chararray);
+grunt> grouped = COGROUP owners BY animal, pets BY animal;`)],
+ ['DESCRIBE / EXPLAIN / ILLUSTRATE',`<ul><li><b>DESCRIBE</b> — schema of a relation.</li><li><b>EXPLAIN</b> — logical, physical and MapReduce plans; used to study and improve optimisation.</li><li><b>ILLUSTRATE</b> — the key debugging aid: runs the query on a small <b>sample</b>, and <b>manufactures records</b> when JOIN or FILTER would return nothing.</li></ul>`+pre(`grunt> describe grouped;
+grouped: {group: chararray,owners: {(owner: chararray,animal: chararray)},pets: {(name: chararray,animal: chararray)}}
+grunt> explain grouped;
+grunt> illustrate grouped;`)]
+];
+const tabs=(T,tb,pane)=>{tb.innerHTML=T.map((t,i)=>`<button role="tab" aria-selected="${!i}" data-i="${i}">${t[0]}</button>`).join('');
+ const show=i=>{[...tb.children].forEach((b,j)=>b.setAttribute('aria-selected',i==j));pane.innerHTML=T[i][1];pane.firstElementChild.animate?.([{opacity:0,transform:'translateY(8px)'},{opacity:1,transform:'none'}],{duration:300})};
+ tb.onclick=e=>{const b=e.target.closest('button');if(b)show(+b.dataset.i)};show(0)};
+tabs(H,$('#htabs'),$('#hpane'));tabs(P,$('#ptabs'),$('#ppane'));
+
+$('#partviz').innerHTML=['date=2026-12-05','date=2026-12-06','date=2026-12-07'].map((d,i)=>`<div class="dir">📁 ${d}<div class="b">${[0,1,2,3].map(j=>`<span style="animation-delay:${(i*4+j)*90}ms">b${j}</span>`).join('')}</div></div>`).join('');
+
+const S=[['()','Tuple','Ordered, fixed‑length collection of fields — like a row in a SQL table. Example: (1, Linkin Park, 7, California)'],
+ ['{}','Bag','Unordered container of tuples (and bags). Duplicates allowed; tuples may have different numbers of fields. No random access. {(Linkin Park, 7, California), (Metallica, 8)}'],
+ ['[ # ]','Map','Key‑value pairs. Key must be a unique chararray; value any type; key#value. [band#Linkin Park, members#7]'],
+ ['abc','Atom (scalar)','Primitive types: int, long, float, double, chararray, bytearray… Examples: \'1\', \'Linkin Park\', \'California\'']];
+$('#sym').innerHTML=S.map(s=>`<button type="button"><span class="g">${s[0]}</span><span class="n">${s[1]}</span><span class="d">${esc(s[2])}</span></button>`).join('');
+$('#sym').onclick=e=>{const b=e.target.closest('button');if(b)b.classList.toggle('on')};
+
+const F=[['Grunt / Pig Server','script arrives'],['Parser','type + syntax check → DAG'],['Optimizer','split, merge, transform, reorder'],['Compiler','turns it into MapReduce jobs'],['Execution engine','runs jobs → DUMP to screen or STORE to HDFS']];
+$('#flow').innerHTML=F.map(f=>`<div class="st"><b>${f[0]}</b><span>${f[1]}</span></div>`).join('');
+let pt;$('#play').onclick=()=>{clearInterval(pt);const st=[...document.querySelectorAll('.st')];let i=0;st.forEach(s=>s.classList.remove('on'));pt=setInterval(()=>{st.forEach(s=>s.classList.remove('on'));if(i<st.length)st[i++].classList.add('on');else clearInterval(pt)},700)};
+
+const O=[['Loading and storing'],['LOAD','load data from the file system (local/HDFS) into a relation'],['STORE','save a relation to the file system'],
+['Filtering'],['FILTER','remove unwanted rows'],['DISTINCT','remove duplicate rows'],['FOREACH, GENERATE','transform data based on columns'],['STREAM','transform a relation with an external program'],
+['Grouping and joining'],['JOIN','join two or more relations'],['COGROUP','group data in two or more relations'],['GROUP','group data in a single relation'],['CROSS','cross product of two or more relations'],
+['Sorting'],['ORDER','sort by one or more fields, asc or desc'],['LIMIT','get a limited number of tuples'],
+['Combining and splitting'],['UNION','combine two or more relations into one'],['SPLIT','split one relation into two or more'],
+['Diagnostic'],['DUMP','print a relation on the console'],['DESCRIBE','show the schema of a relation'],['EXPLAIN','show logical, physical or MapReduce plans'],['ILLUSTRATE','show step‑by‑step execution of statements']];
+$('#ops').innerHTML=O.map(o=>o.length==1?`<tr><td colspan="2" class="cat">${o[0]}</td></tr>`:`<tr><td><code>${o[0]}</code></td><td>${o[1]}</td></tr>`).join('');
+
+const EM=[[101,'Jaifer','IT',2021,2000],[102,'Lamk','Business',2002,4000],[103,'Salim','Engg',2010,6000],[104,'Abdul','IT',2022,4000]];
+const DP=[[101,'Maths',18],[102,'IoT',16],[103,'English',18],[105,'IoT',18]];
+const tbl=(hd,rows,cap)=>`<table>${cap?`<caption style="text-align:left;font:600 16px Fredoka;padding-bottom:4px">${cap}</caption>`:''}<thead><tr>${hd.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.map((r,i)=>`<tr style="animation-delay:${i*70}ms">${r.map(c=>c==null?'<td class="nul">NULL</td>':`<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+$('#srcT').innerHTML=`<div class="scroll">${tbl(['id','name','dept','year','salary'],EM,'employee e1')}</div><div class="scroll">${tbl(['id','subject','hours'],DP,'dept d1')}</div>`;
+const J=[['INNER JOIN','Only rows whose id matches in <b>both</b> tables.',[0,0,1],'inner join'],
+['LEFT OUTER JOIN','<b>All</b> rows from the left table (employee) + matched rows from the right. No match → NULLs.',[1,0,1],'left outer join'],
+['RIGHT OUTER JOIN','<b>All</b> rows from the right table (dept) + matched rows from the left. No match → NULLs.',[0,1,1],'right outer join'],
+['FULL OUTER JOIN','All rows of the left <i>and</i> right outer joins combined, <b>without duplication</b>.',[1,1,1],'full outer join']];
+const join=k=>{const r=[],L=k==1||k==3,R=k==2||k==3;
+ EM.forEach(e=>{const d=DP.find(x=>x[0]==e[0]);if(d)r.push([e[0],d[0],e[1],d[1],d[2]]);else if(L)r.push([e[0],null,e[1],null,null])});
+ if(R)DP.forEach(d=>{if(!EM.some(e=>e[0]==d[0]))r.push([null,d[0],null,d[1],d[2]])});return r};
+$('#jtabs').innerHTML=J.map((j,i)=>`<button role="tab" aria-selected="${!i}" data-i="${i}">${j[0]}</button>`).join('');
+const showJ=k=>{[...$('#jtabs').children].forEach((b,i)=>b.setAttribute('aria-selected',i==k));const j=J[k];
+ ['vA','vB','vI'].forEach((id,i)=>$('#'+id).setAttribute('fill-opacity',j[2][i]?(i==2?.9:.75):0));
+ $('#jdesc').innerHTML=j[1];$('#jsql').innerHTML=pre(`SELECT e1.id, d1.id, e1.name, d1.subject, d1.hours
+FROM employee e1 ${j[3].toUpperCase()} dept d1 ON e1.id = d1.id;`);
+ const r=join(k);$('#jcnt').textContent=`${r.length} rows returned`;$('#jres').innerHTML=tbl(['e1.id','d1.id','e1.name','d1.subject','d1.hours'],r)};
+$('#jtabs').onclick=e=>{const b=e.target.closest('button');if(b)showJ(+b.dataset.i)};showJ(0);
+
+const TR=[['GROUP vs COGROUP','GROUP = one relation. COGROUP = two or more relations, one bag per input.'],
+['DUMP vs STORE','DUMP prints to console and saves nothing. STORE writes to HDFS / file system.'],
+['EXPLAIN vs ILLUSTRATE','EXPLAIN shows plans (logical, physical, MapReduce). ILLUSTRATE runs on a sample, step by step.'],
+['UNION vs SPLIT','UNION merges many relations into one; SPLIT breaks one into many.'],
+['Bag vs Tuple','Bag {} is unordered and can repeat; tuple () is ordered and fixed length.'],
+['Pig default mode','MapReduce mode is the default. Local mode needs pig -x local.'],
+['CHAR vs VARCHAR','CHAR is fixed length; VARCHAR length is 1–65535.'],
+['Array vs Union','Array holds the same type; uniontype holds different types.'],
+['Partition vs Bucket','Partition → separate directory per value, can be uneven. Bucket → fixed number of files, almost even.'],
+['LOCAL keyword','LOAD DATA LOCAL INPATH reads the local file system; without LOCAL the path is HDFS.'],
+['Default handler','PigStorage is the default Pig load/store function.'],
+['Untyped fields','Pig fields without a type are bytearray.'],
+['LEFT vs RIGHT outer join','LEFT keeps every row of the first (left) table; RIGHT keeps every row of the second (right) table.'],
+['Static vs dynamic partition','Static: LOAD … PARTITION (dept=\'IT\') — you name the value. Dynamic: set dynamic.partition=true + mode=nonstrict, then INSERT OVERWRITE … PARTITION(salary) SELECT.'],
+['Where the partition column goes','Only in PARTITIONED BY — never in the column list — and last in the SELECT of a dynamic insert.']];
+$('#tl').innerHTML=TR.map(t=>`<div class="rv"><b>${t[0]}</b>${esc(t[1])}</div>`).join('');
+
+const Q=[
+['h','Which Hive numeric type is a 1‑byte signed integer?',['TINYINT','SMALLINT','INT','BIGINT'],'TINYINT = 1 byte, SMALLINT = 2, INT = 4, BIGINT = 8.'],
+['h','How many bytes does BIGINT use?',['8 bytes','4 bytes','2 bytes','16 bytes'],'BIGINT is an 8‑byte signed integer.'],
+['h','In Hive, NUMERIC is the same as…',['DECIMAL','DOUBLE','FLOAT','BIGINT'],'The slides list NUMERIC as “same as DECIMAL”.'],
+['h','Which type is an 8‑byte double precision floating point number?',['DOUBLE','FLOAT','DECIMAL','BIGINT'],'FLOAT is 4‑byte single precision; DOUBLE is 8‑byte double precision.'],
+['h','What is the format of the Hive DATE type?',['YYYY-MM-DD','DD-MM-YYYY','yyyy-mm-dd hh:mm:ss','MM/DD/YYYY'],'DATE is YYYY-MM-DD; TIMESTAMP adds hh:mm:ss.'],
+['h','The VARCHAR length specifier must be between…',['1 and 65535','0 and 255','1 and 4000','1 and 32767'],'VARCHAR takes a length between 1 and 65535.'],
+['h','How does CHAR differ from VARCHAR?',['CHAR has a fixed length','CHAR has no length limit','CHAR uses C‑style escaping','CHAR stores key‑value pairs'],'CHAR is similar to VARCHAR but fixed length.'],
+['h','Which complex type is a collection of key‑value pairs?',['map','array','struct','uniontype'],'Syntax: map<primitive_type, data_type>.'],
+['h','Which complex type holds heterogeneous data types?',['uniontype','array','map','VARCHAR'],'uniontype<data_type, data_type, …> holds different types.'],
+['h','array<data_type> stores…',['a collection of the same entities','key‑value pairs','fields with comments','different data types'],'An array is a collection of the same type of entity.'],
+['h','Which word can replace DATABASE in CREATE DATABASE?',['SCHEMA','TABLE','SPACE','CATALOG'],'CREATE (DATABASE|SCHEMA) [IF NOT EXISTS] name.'],
+['h','Which command lists all databases?',['SHOW DATABASES;','LIST DATABASES;','DESCRIBE DATABASES;','SELECT DATABASES;'],'hive> SHOW DATABASES;'],
+['h','Which option drops a database together with its tables?',['CASCADE','RESTRICT','PURGE','FORCE'],'DROP DATABASE … CASCADE; RESTRICT refuses if not empty.'],
+['h','Which keyword in CREATE TABLE makes a table whose data Hive does not manage?',['EXTERNAL','MANAGED','LOCAL','TEMP'],'CREATE [EXTERNAL] TABLE … — dropping it deletes only metadata.'],
+['h','In LOAD DATA, what does the LOCAL keyword mean?',['The file is on the local file system','The file is in HDFS','Old data is replaced','Data goes into a partition'],'Without LOCAL the input path is in HDFS.'],
+['h','Which keyword in LOAD DATA replaces existing table data?',['OVERWRITE','REPLACE','UPDATE','TRUNCATE'],'LOAD DATA [LOCAL] INPATH … [OVERWRITE] INTO TABLE …'],
+['h','Which statement adds a column “grade” to table student?',['ALTER TABLE student ADD COLUMNS (grade string);','UPDATE student ADD grade string;','INSERT COLUMN grade INTO student;','MODIFY TABLE student (grade string);'],'ALTER TABLE <table> ADD COLUMNS (column type).'],
+['h','How do you rename table student to students?',['ALTER TABLE student RENAME TO students;','RENAME student TO students;','ALTER student NAME students;','UPDATE TABLE student SET NAME students;'],'ALTER TABLE <table> RENAME TO <new_table>.'],
+['h','In a SELECT, which clause specifies the number of records to retrieve?',['LIMIT','WHERE','HAVING','SORT BY'],'LIMIT specifies the number of records.'],
+['h','Which clause gives the condition used to filter rows?',['WHERE','GROUP BY','CLUSTER BY','FROM'],'WHERE gives the filter condition.'],
+['h','Which clauses specify sort order and algorithm in HiveQL?',['CLUSTER BY, DISTRIBUTE BY, SORT BY','GROUP BY, HAVING','WHERE, LIMIT','JOIN, UNION'],'CLUSTER BY, DISTRIBUTE BY and SORT BY control sort order and algorithm.'],
+['h','Which of these is one of the join types listed for HiveQL?',['FULL OUTER JOIN','NATURAL JOIN','SELF APPLY JOIN','HASH JOIN'],'Listed: JOIN, LEFT OUTER, RIGHT OUTER, FULL OUTER.'],
+['h','Which is NOT a HiveQL aggregation function?',['concat()','count()','avg()','max()'],'concat is a built‑in string function, not an aggregator.'],
+['h','Which built‑in function converts a timestamp string to a date?',['to_date()','year()','round()','substr()'],'to_date(string timestamp).'],
+['h','Which clause is used to create partitions in a Hive table?',['PARTITIONED BY','CLUSTERED BY','DISTRIBUTE BY','SPLIT BY'],'PARTITIONED BY is given at table creation.'],
+['h','What does Hive create for each distinct partition value?',['A separate data directory','A new database','A new bucket file only','A new metastore'],'Each distinct value combination gets its own directory.'],
+['h','Which command displays a table’s partitions?',['SHOW PARTITIONS logs;','DESCRIBE PARTITIONS logs;','LIST PARTITIONS logs;','SELECT PARTITIONS FROM logs;'],'SHOW PARTITIONS logs;'],
+['h','Why use bucketing instead of only partitioning?',['To get almost even data distribution','To delete metadata','To avoid using HDFS','To convert HiveQL to Pig'],'Partitions can be uneven; buckets give near‑even distribution and a fixed file count.'],
+['h','Which clause creates buckets?',['CLUSTERED BY (col) INTO n BUCKETS','PARTITIONED BY (col)','SORT BY (col)','BUCKET ON (col)'],'CLUSTERED BY (month) INTO #noofBuckets BUCKETS.'],
+['h','Partitions can be added or removed using…',['ALTER TABLE','DROP DATABASE','LOAD DATA','SHOW TABLES'],'Partitions are added/removed with ALTER TABLE.'],
+['p','Who originally developed Apache Pig?',['Yahoo!','Facebook','Google','Cloudera'],'Yahoo! developed Pig around 2006, then gave it to Apache.'],
+['p','Pig Latin is best described as a…',['data flow language','query language for OLTP','markup language','NoSQL database'],'Pig Latin is a data flow language, comfortable for procedural developers.'],
+['p','Which symbol represents a Pig tuple?',['( )','{ }','[ ]','< >'],'Tuple = (), bag = {}, map = [].'],
+['p','Which symbol represents a Pig bag?',['{ }','( )','[ ]','#'],'A bag is written with {}.'],
+['p','In a Pig map, key and value are separated by…',['#','=',':','->'],'Example: [band#Linkin Park, members#7].'],
+['p','Which statement about a bag is TRUE?',['It can contain duplicate tuples','It is ordered','All tuples must have the same fields','Items can be accessed randomly'],'Bags are unordered, allow duplicates, tuples may differ in length.'],
+['p','A Pig map key must be…',['a unique chararray','an int','a bag','any type'],'The key must be chararray and unique; value can be any type.'],
+['p','A Pig tuple is…',['ordered and fixed length','unordered with duplicates','a key‑value pair','a single scalar value'],'Tuples are ordered, fixed‑length collections of fields.'],
+['p','A Pig script file is executed by…',['Pig Server','Grunt shell','Parser','HBase'],'Script files run through the Pig Server.'],
+['p','What does the Pig Parser output?',['A DAG','MapReduce jobs','HDFS files','A bag'],'Parser checks type and syntax and outputs a DAG.'],
+['p','Which component converts optimized Pig code into MapReduce jobs?',['Compiler','Parser','Optimizer','Grunt'],'The compiler turns the optimized plan into MapReduce jobs.'],
+['p','Split, merge, transform and reorder are done by the…',['Optimizer','Parser','Compiler','Execution engine'],'The optimizer performs these activities on the DAG.'],
+['p','What is Pig’s default run mode?',['MapReduce mode','Local mode','Embedded mode','Batch mode'],'MapReduce mode is default and needs a Hadoop cluster.'],
+['p','Which command starts Pig in local mode?',['pig -x local','pig -local','pig --mode=local','grunt -x local'],'$ pig -x local'],
+['p','Which is NOT one of Pig’s three execution modes?',['Distributed mode','Interactive (grunt) mode','Batch (script) mode','Embedded mode'],'The three are interactive, batch and embedded.'],
+['p','Which operator removes duplicate rows?',['DISTINCT','FILTER','LIMIT','SPLIT'],'DISTINCT removes duplicates; FILTER removes unwanted rows.'],
+['p','Which operator groups data in two or more relations?',['COGROUP','GROUP','CROSS','UNION'],'GROUP = one relation; COGROUP = two or more.'],
+['p','Which operator creates the cross product of relations?',['CROSS','JOIN','UNION','COGROUP'],'CROSS gives the cross product.'],
+['p','Which operator splits one relation into two or more?',['SPLIT','UNION','FILTER','STREAM'],'SPLIT divides; UNION combines.'],
+['p','Which operator transforms a relation using an external program?',['STREAM','FOREACH','EXPLAIN','LOAD'],'STREAM pipes data through an external program.'],
+['p','Which command shows the schema of a relation?',['DESCRIBE','EXPLAIN','ILLUSTRATE','DUMP'],'DESCRIBE gives the schema.'],
+['p','Which command shows the logical, physical and MapReduce plans?',['EXPLAIN','DESCRIBE','ILLUSTRATE','STORE'],'EXPLAIN shows how the script will execute.'],
+['p','Which command samples data and shows step‑by‑step execution, even manufacturing records?',['ILLUSTRATE','EXPLAIN','DUMP','DESCRIBE'],'ILLUSTRATE is the main debugging aid.'],
+['p','What is the default Pig storage handler?',['PigStorage','TextLoader','BinStorage','JsonStorage'],'If no handler is named, PigStorage is used.'],
+['p','Which handler is used for unstructured UTF‑8 data?',['TextLoader','PigStorage','HBaseStorage','BinStorage'],'TextLoader reads unstructured UTF‑8 text.'],
+['p','In LOAD … AS (name, age, gpa) with no types, the fields default to…',['bytearray','chararray','int','string'],'Untyped fields default to bytearray.'],
+['p','When does Pig actually start a job?',['When DUMP or STORE is encountered','After every LOAD','When FILTER runs','When DESCRIBE runs'],'Pig is lazy: only DUMP or STORE triggers execution.'],
+['p','What does DUMP do?',['Prints a relation to the console without saving','Saves a relation to HDFS','Deletes a relation','Shows the schema'],'DUMP displays; STORE saves.'],
+['p','Why combine ORDER with LIMIT?',['LIMIT alone may return different tuples on each run','LIMIT does not work alone','ORDER removes duplicates','To store results'],'LIMIT output can change between runs; ORDER makes it fixed.'],
+['p','Which applies a column‑level expression to every record?',['FOREACH … GENERATE','FILTER … BY','GROUP … BY','SPLIT … INTO'],'e.g. FOREACH movies GENERATE name, (double)(duration/60);'],
+['p','What does COGROUP produce for each key?',['The key plus one bag per input','One tuple per input','A single merged tuple','A map of inputs'],'Result is a record with a key and a bag for each input.'],
+['p','Which is NOT a Pig aggregation function?',['CONCAT','COUNT_STAR','AVG','MAX'],'Listed: AVG, COUNT, COUNT_STAR, SUM, MAX, MIN.'],
+['p','Which FILTER keeps movies rated above 4.0?',['FILTER movies BY (float)rating>4.0;','FILTER movies WHERE rating>4.0;','SELECT movies BY rating>4.0;','GROUP movies BY rating>4.0;'],'Pig uses FILTER relation BY condition.'],
+['p','Which compression formats do PigStorage and TextStorage support?',['gzip and bzip','zip and rar','snappy only','none'],'Both support gzip and bzip.'],
+['h','What are the two main types of join?',['Inner join and outer join','Left join and right join','Cross join and self join','Hash join and merge join'],'Join splits into inner and outer; outer has left, right and full.'],
+['h','A join that returns unmatched rows as well as matched rows is called…',['an outer join','an inner join','a cross join','a group join'],'Outer joins also return the unmatched rows.'],
+['h','LEFT OUTER JOIN returns…',['all rows from the left table and matched rows from the right','only matched rows','all rows from the right table and matched rows from the left','all rows from both tables'],'Left side kept in full; unmatched right values become NULL.'],
+['h','RIGHT OUTER JOIN returns…',['all rows from the right table and matched rows from the left','all rows from the left table and matched rows from the right','only matched rows','only unmatched rows'],'Right side kept in full.'],
+['h','A FULL OUTER JOIN result is…',['left outer + right outer rows combined without duplication','only matching rows','the cross product of both tables','left outer join rows only'],'Full = left outer ∪ right outer, no duplicates.'],
+['h','employee ids: 101,102,103,104. dept ids: 101,102,103,105. How many rows does an INNER JOIN on id return?',['3','4','5','8'],'Only 101, 102, 103 match.'],
+['h','Same tables (emp 101–104, dept 101,102,103,105). How many rows does a FULL OUTER JOIN return?',['5','4','3','8'],'3 matches + 104 (left only) + 105 (right only) = 5.'],
+['h','In a LEFT OUTER JOIN of employee e1 with dept d1, what is d1.subject for employee 104?',['NULL','IT','Maths','The row is removed'],'104 has no dept row, so right‑side columns are NULL.'],
+['h','Which keyword gives the join condition in HiveQL?',['ON','WHERE','USING','MATCH'],'… INNER JOIN dept d1 ON e1.id = d1.id;'],
+['h','Which command loads data into a static partition?',["LOAD DATA LOCAL INPATH '…' OVERWRITE INTO TABLE emp2 PARTITION (dept='IT');","INSERT INTO emp2 PARTITION AUTO;","ALTER TABLE emp2 LOAD PARTITION 'IT';","SET PARTITION dept='IT';"],'Static: you name the partition value when loading.'],
+['h','Before a dynamic partition insert, the partition mode must be set to…',['nonstrict','strict','static','dynamic'],'set hive.exec.dynamic.partition.mode=nonstrict;'],
+['h','Which property turns dynamic partitioning on?',['hive.exec.dynamic.partition=true','hive.partition.auto=on','hive.exec.bucket=true','hive.dynamic=enable'],'set hive.exec.dynamic.partition=true;'],
+['h','Which statement fills a dynamic partition table?',['INSERT OVERWRITE TABLE emp4 PARTITION(salary) SELECT … , salary FROM employee;','LOAD DATA INPATH … PARTITION(salary);','CREATE PARTITION salary ON emp4;','UPDATE emp4 SET PARTITION = salary;'],'Dynamic partitions are filled with INSERT OVERWRITE … SELECT, partition column last.'],
+['h','In emp2 partitioned by (dept string), where is dept declared?',['Only in the PARTITIONED BY clause','In the column list and PARTITIONED BY','In CLUSTERED BY','In ROW FORMAT'],'A partition column is not repeated in the column list.'],
+['h','What does SHOW PARTITIONS emp2 display?',['dept=Business, dept=Engg, dept=IT','The table rows','The bucket files','The column types'],'One line per partition, as column=value.'],
+['h','In the empbucket table, what does SORTED BY (year desc) do?',['Sorts rows by year descending inside each bucket','Creates a partition per year','Sets the number of buckets','Deletes old years'],'SORTED BY orders data within the buckets.'],
+['h','In empbucket, “clustered by (year) … into 2 buckets” means…',['rows are hashed on year into 2 bucket files','2 partitions are created','year becomes the partition column','the table has 2 columns'],'CLUSTERED BY picks the bucketing column; INTO n BUCKETS sets the count.'],
+['h','How do you quit the Hive shell?',['Ctrl + D','Ctrl + Z','exit hive','Ctrl + Q'],'The lab slides: press Ctrl + D.']
+];
+
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const box=$('#qbox');let set=[],idx=0,score=0,wrong=[],mock=false,tleft=0,tid,locked=false;
+const home=()=>{clearInterval(tid);box.innerHTML=`<div style="text-align:center"><h3>Choose a practice mode</h3><p class="note">${Q.length} questions in the bank · ${Q.filter(q=>q[0]=='h').length} Hive · ${Q.filter(q=>q[0]=='p').length} Pig</p></div>
+<div class="modes"><button class="btn" data-m="mock">⏱ Mock quiz · 10 Q</button><button class="btn gh" data-m="h">🐝 All Hive</button><button class="btn pk" data-m="p">🐷 All Pig</button><button class="btn gh" data-m="a">🔀 Everything</button></div>`};
+const start=m=>{mock=m=='mock';set=shuf(m=='h'||m=='p'?Q.filter(q=>q[0]==m):Q);if(mock)set=set.slice(0,10);idx=0;score=0;wrong=[];clearInterval(tid);
+ if(mock){tleft=600;tid=setInterval(()=>{tleft--;const t=$('#tm');if(t){t.textContent=fmt(tleft);t.classList.toggle('low',tleft<60)}if(tleft<=0){clearInterval(tid);end(true)}},1000)}show()};
+const fmt=s=>`${s/60|0}:${String(s%60).padStart(2,'0')}`;
+const show=()=>{locked=false;const q=set[idx];const opts=shuf(q[2]);
+ box.innerHTML=`<div class="meta"><span>Question ${idx+1} / ${set.length} <span class="tag ${q[0]=='h'?'hive':'pig'}">${q[0]=='h'?'Hive':'Pig'}</span></span><span>✅ ${score}${mock?` · ⏱ <span id="tm" class="timer">${fmt(tleft)}</span>`:''}</span></div>
+<div class="bar"><i style="width:${idx/set.length*100}%"></i></div><div class="qq">${esc(q[1])}</div>
+<div id="opts">${opts.map(o=>`<button class="opt" data-o="${esc(o)}">${esc(o)}</button>`).join('')}</div><div id="fb"></div>`;
+ box.querySelector('.qq').animate?.([{opacity:0,transform:'translateX(20px)'},{opacity:1,transform:'none'}],{duration:300})};
+const pick=b=>{if(locked)return;locked=true;const q=set[idx],ok=b.dataset.o===q[2][0];
+ box.querySelectorAll('.opt').forEach(x=>{x.disabled=true;if(x.dataset.o===q[2][0])x.classList.add('ok')});
+ if(ok)score++;else{b.classList.add('no');wrong.push(q)}
+ $('#fb').innerHTML=`<div class="ex"><b>${ok?'✅ Correct!':'❌ Not quite.'}</b> ${esc(q[3])}</div><div style="text-align:right;margin-top:14px"><button class="btn pk" id="nx">${idx+1<set.length?'Next →':'See result'}</button></div>`;$('#nx').focus()};
+const end=timeout=>{clearInterval(tid);const pct=Math.round(score/set.length*100);
+ box.innerHTML=`<div style="text-align:center">${timeout?'<p><b>⏰ Time is up!</b></p>':''}<div class="big">${score} / ${set.length}</div>
+<p style="font:600 20px Fredoka">${mock?`= ${(score*0.5).toFixed(1)} / 5 marks · `:''}${pct}% ${pct>=90?'— outstanding! 🏆':pct>=70?'— solid, review the misses 👍':'— keep going, check the traps section 💪'}</p>
+<div class="modes" style="margin:14px 0"><button class="btn" data-m="mock">Another mock</button><button class="btn gh" data-m="home">All modes</button></div></div>
+${wrong.length?`<h4>Review your mistakes</h4>`+wrong.map(q=>`<div class="rev"><b>${esc(q[1])}</b><br>✔ ${esc(q[2][0])} <span class="note">— ${esc(q[3])}</span></div>`).join(''):''}`;
+ if(pct>=70)confetti()};
+box.onclick=e=>{const m=e.target.closest('[data-m]'),o=e.target.closest('.opt');
+ if(m){m.dataset.m=='home'?home():start(m.dataset.m)}else if(o)pick(o);else if(e.target.id=='nx'){idx++;idx<set.length?show():end(false)}};
+window.__mock=()=>start('mock');home();
+
+const cv=$('#conf'),cx=cv.getContext('2d');
+const confetti=()=>{if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;cv.width=innerWidth;cv.height=innerHeight;
+ const C=['#ffb703','#ff4f8b','#12b886','#7b5cff'];let ps=Array.from({length:140},()=>({x:Math.random()*cv.width,y:-20-Math.random()*cv.height*.5,v:2+Math.random()*4,r:Math.random()*6.28,s:5+Math.random()*7,c:C[Math.random()*4|0],w:Math.random()*2-1}));let n=0;
+ const f=()=>{cx.clearRect(0,0,cv.width,cv.height);ps.forEach(p=>{p.y+=p.v;p.x+=p.w;p.r+=.1;cx.save();cx.translate(p.x,p.y);cx.rotate(p.r);cx.fillStyle=p.c;cx.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);cx.restore()});if(++n<220)requestAnimationFrame(f);else cx.clearRect(0,0,cv.width,cv.height)};f()};
+
+const FC=[['h','TINYINT · SMALLINT · INT · BIGINT','1 · 2 · 4 · 8 bytes'],['h','FLOAT vs DOUBLE','4‑byte single vs 8‑byte double precision'],['h','NUMERIC','Same as DECIMAL'],['h','VARCHAR length','1 to 65535'],['h','uniontype','Collection of heterogeneous types'],['h','map syntax','map<primitive_type, data_type>'],['h','Drop DB with its tables','DROP DATABASE … CASCADE'],['h','LOAD DATA LOCAL','Reads from the local file system'],['h','OVERWRITE','Replaces existing table data on load'],['h','Add a column','ALTER TABLE t ADD COLUMNS (c type)'],['h','Partition clause','PARTITIONED BY → one directory per value'],['h','Bucket clause','CLUSTERED BY (col) INTO n BUCKETS'],['h','See partitions','SHOW PARTITIONS logs;'],
+['p','Who made Pig?','Yahoo!, around 2006'],['p','( ) { } [ ]','Tuple · Bag · Map'],['p','Map separator','# — band#Linkin Park'],['p','3 ways to run scripts','Grunt shell · Script file · Embedded'],['p','Pipeline order','Parser → Optimizer → Compiler → Execution engine'],['p','Default mode','MapReduce (local = pig -x local)'],['p','Default handler','PigStorage'],['p','Triggers a job','DUMP or STORE'],['p','GROUP vs COGROUP','One relation vs two or more'],['p','EXPLAIN','Logical, physical & MapReduce plans'],['p','ILLUSTRATE','Sample run, step by step; manufactures records'],['p','Aggregates','AVG, COUNT, COUNT_STAR, SUM, MAX, MIN'],
+['h','Two join families','Inner join · Outer join (left, right, full)'],['h','LEFT OUTER JOIN','All left rows + matched right rows (else NULL)'],['h','FULL OUTER JOIN','Left outer + right outer, no duplicates'],['h','Static partition load',"LOAD DATA … INTO TABLE emp2 PARTITION (dept='IT')"],['h','Dynamic partition setup','dynamic.partition=true + mode=nonstrict'],['h','Dynamic partition fill','INSERT OVERWRITE TABLE t PARTITION(col) SELECT …, col'],['h','Bucket table clause order','PARTITIONED BY → CLUSTERED BY → SORTED BY → INTO n BUCKETS']];
+$('#fc').innerHTML=FC.map(f=>`<button class="f ${f[0]}" type="button"><div class="in"><div class="fr">${esc(f[1])}</div><div class="bk">${esc(f[2])}</div></div></button>`).join('');
+$('#fc').onclick=e=>{const c=e.target.closest('.f');if(c)c.classList.toggle('on')};
+
+const io=new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting){x.target.classList.add('in');io.unobserve(x.target)}}),{threshold:.12});
+document.querySelectorAll('.rv').forEach(el=>io.observe(el));
+}
+</script>
+</body>
+</html>
